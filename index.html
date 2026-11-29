@@ -193,6 +193,21 @@ document.documentElement.setAttribute('data-theme',t)})();
   .tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(52,199,89,.15);color:#1f8a3c;white-space:nowrap}
   .win .big{font-size:17px;font-weight:700;word-break:break-word}
   .win .small{font-size:15px;color:var(--label2);margin-top:2px;word-break:break-word;flex:1}
+  .datecard{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(40,80,140,.06)}
+  .datecard .ico{margin:0}
+  .datecard .meta{flex:1;min-width:0}
+  .datecard .lbl{font-size:13px;color:var(--label2);font-weight:600}
+  .datecard .val{font-size:17px;font-weight:700;margin-top:1px;line-height:1.25}
+  .datecard .rel{font-size:13px;color:var(--blue);font-weight:600;margin-top:1px}
+  .datecard .rel.past{color:var(--red)}
+  .datepick{position:relative;flex:none;border-radius:12px;background:var(--fill);color:var(--blue);font-size:15px;font-weight:600;padding:9px 12px;overflow:hidden;cursor:pointer}
+  .datepick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;font-size:16px}
+  .datepick:focus-within{box-shadow:0 0 0 2px rgba(0,122,255,.4)}
+  .dchips{display:flex;gap:8px;margin:-4px 0 16px;flex-wrap:wrap}
+  .dchip{border:0;border-radius:14px;padding:7px 13px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--glass);color:var(--label);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 2px 8px rgba(40,80,140,.08)}
+  .dchip.on{background:var(--blue);color:#fff}
+  .forday{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;padding:5px 10px;border-radius:10px;background:rgba(0,122,255,.12);color:var(--blue)}
   .nextr{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--label2);min-width:0}
   .nextr b{color:#b86a00;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   [data-theme="dark"] .nextr b{color:#FF9F0A}
@@ -336,11 +351,25 @@ document.documentElement.setAttribute('data-theme',t)})();
 
   <!-- PLAZAS -->
   <section class="view active" id="viewPlazas">
+    <div class="datecard">
+      <div class="ico" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
+      <div class="meta">
+        <div class="lbl">Plazas para el día</div>
+        <div class="val" id="dateVal"></div>
+        <div class="rel" id="dateRel"></div>
+      </div>
+      <label class="datepick">Cambiar<input type="date" id="dateInput" aria-label="Elegir el día de las plazas"></label>
+    </div>
+    <div class="dchips" id="dchips">
+      <button type="button" class="dchip" data-day="0">Hoy</button>
+      <button type="button" class="dchip" data-day="1">Mañana</button>
+      <button type="button" class="dchip" data-day="next">Próximo laborable</button>
+    </div>
     <div class="stats">
       <div class="card">
         <div class="ico" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="white"><path d="M6 3h7a6 6 0 0 1 0 12h-3v6H6V3zm4 4v4h3a2 2 0 0 0 0-4h-3z"/></svg></div>
         <div class="big"><span id="cntPlazas">0</span> <span id="lblPlazas">plazas</span></div>
-        <div class="small">Disponibles hoy</div>
+        <div class="small">Disponibles ese día</div>
       </div>
       <button class="card" type="button" id="goPersonas">
         <div class="ico" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="white"><circle cx="9" cy="8" r="4"/><path d="M1 20c0-4 4-6 8-6s8 2 8 6z"/><circle cx="18" cy="9" r="3"/><path d="M17 14c3 0 6 1.5 6 5h-5c0-2-.4-3.6-1-5z"/></svg></div>
@@ -352,7 +381,7 @@ document.documentElement.setAttribute('data-theme',t)})();
 
     <div class="glass">
       <div class="sec-head">
-        <div><h2>Plazas</h2><div class="hint">Marca las libres de hoy</div></div>
+        <div><h2>Plazas</h2><div class="hint">Marca las libres ese día</div></div>
         <button class="link" type="button" data-edit="plazas">Editar</button>
       </div>
       <div class="list" id="listPlazas"></div>
@@ -361,14 +390,14 @@ document.documentElement.setAttribute('data-theme',t)})();
         <button class="link" type="button" data-none="plazas">Ninguna</button>
       </div>
     </div>
+    <div class="ver">Versión 7 · con reservas y fecha</div>
   </section>
 
-    <div class="ver">Versión 6 · con reservas</div>
   <!-- PERSONAS -->
   <section class="view" id="viewPersonas">
     <div class="glass">
       <div class="sec-head">
-        <div><h2>Personas</h2><div class="hint">Marca quién necesita plaza hoy</div></div>
+        <div><h2>Personas</h2><div class="hint">Marca quién necesita plaza ese día</div></div>
         <button class="link" type="button" data-edit="personas">Editar</button>
       </div>
       <div class="list" id="listPersonas"></div>
@@ -470,7 +499,36 @@ document.documentElement.setAttribute('data-theme',t)})();
     toast(t==='dark'?'Modo oscuro activado':'Modo claro activado');
   });
 
-  $('#today').textContent = fmtDate(Date.now(),{weekday:'long',day:'numeric',month:'long'});
+  $('#today').textContent = 'Hoy es ' + fmtDate(Date.now(),{weekday:'long',day:'numeric',month:'long'}).toLowerCase();
+
+  /* Fecha de las plazas */
+  function pad(n){return String(n).padStart(2,'0')}
+  function isoOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function dateFromIso(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d,12)}
+  function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d}
+  function nextWorkday(){const d=addDays(1);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d}
+  function diffDays(iso){const t=new Date();t.setHours(12,0,0,0);return Math.round((dateFromIso(iso)-t)/86400000)}
+  function relTxt(iso){const n=diffDays(iso);
+    if(n===0)return 'Hoy'; if(n===1)return 'Mañana'; if(n===2)return 'Pasado mañana';
+    if(n>2)return `Dentro de ${n} días`; if(n===-1)return 'Ayer'; return `Hace ${-n} días`}
+  function dayTs(r){return r.fecha?dateFromIso(r.fecha).getTime():r.ts}
+  function fmtDay(r,opts){return fmtDate(dayTs(r),opts)}
+  var selDate = isoOf(nextWorkday());
+  function renderDate(){
+    $('#dateInput').value=selDate;
+    $('#dateVal').textContent=fmtDate(dateFromIso(selDate).getTime(),{weekday:'long',day:'numeric',month:'long'});
+    const n=diffDays(selDate), rel=$('#dateRel');
+    rel.textContent=relTxt(selDate)+(n<0?' · fecha pasada':''); rel.classList.toggle('past',n<0);
+    const map={'0':isoOf(addDays(0)),'1':isoOf(addDays(1)),'next':isoOf(nextWorkday())};
+    document.querySelectorAll('#dchips .dchip').forEach(b=>b.classList.toggle('on',map[b.dataset.day]===selDate));
+    updateCounts();
+  }
+  $('#dateInput').addEventListener('change',e=>{ if(e.target.value){ selDate=e.target.value; renderDate(); toast('Plazas para el '+fmtDate(dateFromIso(selDate).getTime()).toLowerCase()); } else renderDate(); });
+  $('#dchips').addEventListener('click',e=>{
+    const b=e.target.closest('[data-day]'); if(!b) return;
+    selDate = b.dataset.day==='next' ? isoOf(nextWorkday()) : isoOf(addDays(+b.dataset.day));
+    renderDate();
+  });
 
   /* Listas */
   const ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
@@ -504,7 +562,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     $('#cntPersonas').textContent = n; $('#lblPersonas').textContent = plural(n,'persona','personas');
     $('#cntInfo').textContent = n>p && p>0 ? `${n-p} ${plural(n-p,'queda','quedan')} de reserva` : 'Necesitan plaza';
     $('#badgePersonas').textContent = n; $('#badgePersonas').style.display = n ? '' : 'none';
-    $('#ctaInfo').textContent = (p && n) ? `· ${p} para ${n}` : '';
+    $('#ctaInfo').textContent = '· ' + fmtDate(dateFromIso(selDate).getTime(),{weekday:'short',day:'numeric',month:'short'});
   }
   function toggleRow(row){
     const it = state[row.dataset.key].find(x=>x.id===row.dataset.id);
@@ -565,7 +623,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     const ps = shuffle(personas), pl = shuffle(plazas);
     const k = Math.min(ps.length, pl.length);
     const result = {
-      id:uid(), ts:Date.now(),
+      id:uid(), ts:Date.now(), fecha:selDate,
       winners: ps.slice(0,k).map((p,i)=>({persona:p, plaza:pl[i]})),
       losers: ps.slice(k),            // = lista de espera
       freePlazas: pl.slice(k),
@@ -672,7 +730,7 @@ document.documentElement.setAttribute('data-theme',t)})();
         </div>
         <div class="big">${esc(w.persona)}</div>
         <div class="small">${esc(w.plaza)}</div>
-        <div class="nextr">⏳ Si no viene: ${r.losers.length?`<b>${esc(r.losers[0])}</b>`:'<span>sin reserva</span>'}</div>
+        ${r.losers.length?`<div class="nextr">⏳ Si no viene: <b>${esc(r.losers[0])}</b></div>`:''}
         <button type="button" class="nobtn" data-release="${i}">${ICON_X} No viene</button>
       </div>`).join('');
     const waitlist = `
@@ -698,7 +756,8 @@ document.documentElement.setAttribute('data-theme',t)})();
       <div class="sheet-head">
         <div>
           <h2>Resultado</h2>
-          <div class="addr">${esc(fmtDate(r.ts))} · ${fmtTime(r.ts)}</div>
+          <div class="forday">📅 Para el ${esc(fmtDay(r).toLowerCase())}</div>
+          <div class="addr" style="font-size:14px;color:var(--label2);margin-top:6px">Sorteado el ${esc(fmtDate(r.ts,{day:'numeric',month:'short'}))} a las ${fmtTime(r.ts)}</div>
           <div class="ago">${fresh?'Ahora mismo':r.winners.length+' con plaza · '+r.losers.length+' '+plural(r.losers.length,'reserva','reservas')}</div>
         </div>
         <button class="close-x" type="button" id="btnClose" aria-label="Cerrar">${ICON_X}</button>
@@ -729,7 +788,7 @@ document.documentElement.setAttribute('data-theme',t)})();
   const NUM=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
   function waText(r){
     const line='━━━━━━━━━━━━━━━';
-    let t = `🅿️ *SORTEO DE PLAZAS* 🅿️\n📅 _${fmtDate(r.ts)}_\n`;
+    let t = `🅿️ *SORTEO DE PLAZAS* 🅿️\n📅 *Para el ${fmtDay(r).toLowerCase()}*\n`;
     if(r.log.length) t += `🔄 _Actualizado a las ${fmtTime(r.log[r.log.length-1].ts)}_\n`;
     t += `${line}\n\n✅ *CON PLAZA*\n`;
     r.winners.forEach((w,i)=>{ t += `${NUM[i+1]||'🚗'} *${w.persona}*${w.reasignada?' 🔄':''}\n      └ 🚗 ${w.plaza}\n`; if(r.losers.length) t += `      └ ⏳ Si no viene: _${r.losers[0]}_\n`; });
@@ -800,7 +859,7 @@ document.documentElement.setAttribute('data-theme',t)})();
       <div class="hist-item" data-hist="${r.id}">
         <div class="ico" style="background:var(--blue);margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
         <div class="meta">
-          <div class="t">${esc(fmtDate(r.ts,{weekday:'short',day:'numeric',month:'short'}))} · ${fmtTime(r.ts)}${r.log.length?' · 🔄':''}</div>
+          <div class="t">${esc(fmtDay(r,{weekday:'short',day:'numeric',month:'short'}))}${r.log.length?' · 🔄':''}</div>
           <div class="d">${r.winners.map(w=>esc(w.persona)).join(', ')}${r.losers.length?` · reservas: ${r.losers.map((n,i)=>(i+1)+'º '+esc(n)).join(', ')}`:''}</div>
         </div>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg>
@@ -814,7 +873,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     if(confirm('¿Borrar todo el historial de sorteos?')){state.history=[];save();renderHist();renderRank();toast('Historial borrado')}
   });
 
-  renderList('plazas'); renderList('personas'); renderRank(); renderHist();
+  renderList('plazas'); renderList('personas'); renderDate(); renderRank(); renderHist();
 })();
 </script>
 </body>
