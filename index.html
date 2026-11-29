@@ -193,6 +193,10 @@ document.documentElement.setAttribute('data-theme',t)})();
   .tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(52,199,89,.15);color:#1f8a3c;white-space:nowrap}
   .win .big{font-size:17px;font-weight:700;word-break:break-word}
   .win .small{font-size:15px;color:var(--label2);margin-top:2px;word-break:break-word;flex:1}
+  .nextr{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--label2);min-width:0}
+  .nextr b{color:#b86a00;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-theme="dark"] .nextr b{color:#FF9F0A}
+  .ver{text-align:center;font-size:12px;color:var(--label2);margin-top:8px}
   .nobtn{margin-top:10px;align-self:flex-start;border:0;border-radius:10px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:600;
     background:rgba(255,59,48,.1);color:var(--red);cursor:pointer;display:flex;align-items:center;gap:5px}
   .nobtn svg{width:13px;height:13px}
@@ -206,6 +210,14 @@ document.documentElement.setAttribute('data-theme',t)})();
   .chip .av{width:24px;height:24px;font-size:10px}
   .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .chip.out{text-decoration:line-through;color:var(--label2)}
+  .rlist{list-style:none;margin-top:4px}
+  .rlist li{position:relative;display:flex;align-items:center;gap:10px;padding:8px 0}
+  .rlist li+li::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:var(--sep)}
+  .rnum{width:28px;flex:none;font-size:13px;font-weight:800;color:var(--orange);text-align:center}
+  .rlist .av{width:30px;height:30px;font-size:12px}
+  .rlist .nm{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rlist .first{font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(255,149,0,.15);color:#b86a00;white-space:nowrap}
+  [data-theme="dark"] .rlist .first{background:rgba(255,159,10,.2);color:#FF9F0A}
   .losers .add{padding:10px 0 0;margin-top:10px}
   .log{list-style:none;margin-top:2px}
   .log li{font-size:14px;color:var(--label2);padding:5px 0;line-height:1.35}
@@ -351,6 +363,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     </div>
   </section>
 
+    <div class="ver">Versión 6 · con reservas</div>
   <!-- PERSONAS -->
   <section class="view" id="viewPersonas">
     <div class="glass">
@@ -489,7 +502,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     const p = state.plazas.filter(x=>x.on).length, n = state.personas.filter(x=>x.on).length;
     $('#cntPlazas').textContent = p; $('#lblPlazas').textContent = plural(p,'plaza','plazas');
     $('#cntPersonas').textContent = n; $('#lblPersonas').textContent = plural(n,'persona','personas');
-    $('#cntInfo').textContent = n>p && p>0 ? `${n-p} ${plural(n-p,'queda','quedan')} en lista de espera` : 'Necesitan plaza';
+    $('#cntInfo').textContent = n>p && p>0 ? `${n-p} ${plural(n-p,'queda','quedan')} de reserva` : 'Necesitan plaza';
     $('#badgePersonas').textContent = n; $('#badgePersonas').style.display = n ? '' : 'none';
     $('#ctaInfo').textContent = (p && n) ? `· ${p} para ${n}` : '';
   }
@@ -572,8 +585,8 @@ document.documentElement.setAttribute('data-theme',t)})();
     pending={r,idx};
     $('#cfTitle').textContent=`¿${w.persona} no viene?`;
     $('#cfText').textContent = r.losers.length
-      ? `Su plaza (${w.plaza}) se sorteará al azar entre ${r.losers.length} ${plural(r.losers.length,'persona','personas')} de la lista de espera.`
-      : `No hay nadie en la lista de espera: ${w.plaza} quedará libre.`;
+      ? `Su plaza (${w.plaza}) pasa a ${r.losers[0]}, que es 1º reserva.`
+      : `No hay nadie en reserva: ${w.plaza} quedará libre.`;
     $('#confirm').classList.add('show'); $('#cfYes').focus();
   }
   $('#cfNo').addEventListener('click',()=>{$('#confirm').classList.remove('show');pending=null});
@@ -589,15 +602,12 @@ document.documentElement.setAttribute('data-theme',t)})();
     r.winners.splice(idx,1);
     r.bajas.push({persona:w.persona, plaza:w.plaza});
     if(r.losers.length){
-      const pool=r.losers.slice();
-      const pick=pool[rand(pool.length)];
-      r.losers=r.losers.filter(x=>x!==pick);
+      const pick=r.losers.shift();
       r.winners.push({persona:pick, plaza:w.plaza, reasignada:true});
-      r.log.push({ts:Date.now(), baja:w.persona, plaza:w.plaza, to:pick, pool:pool.length});
+      r.log.push({ts:Date.now(), baja:w.persona, plaza:w.plaza, to:pick, reserva:true});
       save(); renderHist(); renderRank();
-      rollAnimation(pool,`Sorteando ${w.plaza} entre ${pool.length} ${plural(pool.length,'persona','personas')} en espera…`,()=>{
-        renderResult(r,false,pick); toast(`🔄 ${w.plaza} → ${pick}`);
-      });
+      renderResult(r,false,pick); toast(`🔄 ${w.plaza} → ${pick} (1º reserva)`);
+      if(navigator.vibrate) navigator.vibrate(30);
     } else {
       r.freePlazas.push(w.plaza);
       r.log.push({ts:Date.now(), baja:w.persona, plaza:w.plaza, to:null});
@@ -623,7 +633,7 @@ document.documentElement.setAttribute('data-theme',t)})();
     } else {
       r.losers.push(v); r.totalPersonas++;
       save(); renderHist(); renderRank(); renderResult(r,false);
-      toast(`${v} añadida a la lista de espera`);
+      toast(`${v} añadido/a como ${r.losers.length}º reserva`);
       const ni=$('#wlInput'); if(ni) ni.focus();
     }
   }
@@ -662,16 +672,17 @@ document.documentElement.setAttribute('data-theme',t)})();
         </div>
         <div class="big">${esc(w.persona)}</div>
         <div class="small">${esc(w.plaza)}</div>
+        <div class="nextr">⏳ Si no viene: ${r.losers.length?`<b>${esc(r.losers[0])}</b>`:'<span>sin reserva</span>'}</div>
         <button type="button" class="nobtn" data-release="${i}">${ICON_X} No viene</button>
       </div>`).join('');
     const waitlist = `
       <div class="losers">
         <h3><span class="ico" style="background:var(--orange);margin:0;width:28px;height:28px">
           <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" style="width:15px;height:15px"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></span>
-          Lista de espera <span class="count">${r.losers.length}</span></h3>
-        ${r.losers.length?`<div class="chips">${r.losers.map(n=>chip(n)).join('')}</div>`:'<p>Nadie en espera.</p>'}
-        <div class="note">Si alguien con plaza no viene, su plaza se sortea al azar entre la lista de espera.</div>
-        <div class="add"><input type="text" id="wlInput" maxlength="40" enterkeyhint="done" placeholder="Añadir a la lista de espera" aria-label="Añadir a la lista de espera"><button type="button" id="wlAdd">Añadir</button></div>
+          Reservas <span class="count">${r.losers.length}</span></h3>
+        ${r.losers.length?`<ol class="rlist">${r.losers.map((n,i)=>`<li><span class="rnum">${i+1}º</span><span class="av" style="background:${color(n)}">${esc(initials(n))}</span><span class="nm">${esc(n)}</span>${i===0?'<span class="first">Siguiente</span>':''}</li>`).join('')}</ol>`:'<p>Nadie en reserva.</p>'}
+        <div class="note">El orden de reserva se sortea al azar junto con las plazas. Si un titular no viene, su plaza pasa al 1º reserva.</div>
+        <div class="add"><input type="text" id="wlInput" maxlength="40" enterkeyhint="done" placeholder="Añadir reserva (va al final)" aria-label="Añadir reserva"><button type="button" id="wlAdd">Añadir</button></div>
       </div>`;
     const free = r.freePlazas.length ? `
       <div class="losers">
@@ -681,14 +692,14 @@ document.documentElement.setAttribute('data-theme',t)})();
     const bajas = r.bajas.length ? `
       <div class="losers">
         <h3><span class="ico" style="background:var(--red);margin:0;width:28px;height:28px">${ICON_X.replace('stroke="currentColor"','stroke="white"').replace('<svg ','<svg style="width:13px;height:13px" ')}</span>Cambios del día</h3>
-        <ul class="log">${r.log.map(l=>`<li>${fmtTime(l.ts)} · ${l.baja?`<b>${esc(l.baja)}</b> no viene → `:''}${l.to?`<b>${esc(l.plaza)}</b> para <b>${esc(l.to)}</b>${l.pool>1?` (sorteada entre ${l.pool})`:''}`:`<b>${esc(l.plaza)}</b> queda libre`}</li>`).join('')}</ul>
+        <ul class="log">${r.log.map(l=>`<li>${fmtTime(l.ts)} · ${l.baja?`<b>${esc(l.baja)}</b> no viene → `:''}${l.to?`<b>${esc(l.plaza)}</b> para <b>${esc(l.to)}</b>${l.reserva?' (1º reserva)':(l.pool>1?` (sorteada entre ${l.pool})`:'')}`:`<b>${esc(l.plaza)}</b> queda libre`}</li>`).join('')}</ul>
       </div>` : '';
     body.innerHTML = `
       <div class="sheet-head">
         <div>
           <h2>Resultado</h2>
           <div class="addr">${esc(fmtDate(r.ts))} · ${fmtTime(r.ts)}</div>
-          <div class="ago">${fresh?'Ahora mismo':r.winners.length+' con plaza · '+r.losers.length+' en espera'}</div>
+          <div class="ago">${fresh?'Ahora mismo':r.winners.length+' con plaza · '+r.losers.length+' '+plural(r.losers.length,'reserva','reservas')}</div>
         </div>
         <button class="close-x" type="button" id="btnClose" aria-label="Cerrar">${ICON_X}</button>
       </div>
@@ -721,12 +732,12 @@ document.documentElement.setAttribute('data-theme',t)})();
     let t = `🅿️ *SORTEO DE PLAZAS* 🅿️\n📅 _${fmtDate(r.ts)}_\n`;
     if(r.log.length) t += `🔄 _Actualizado a las ${fmtTime(r.log[r.log.length-1].ts)}_\n`;
     t += `${line}\n\n✅ *CON PLAZA*\n`;
-    r.winners.forEach((w,i)=>{ t += `${NUM[i+1]||'🚗'} *${w.persona}*${w.reasignada?' 🔄':''}\n      └ 🚗 ${w.plaza}\n`; });
-    if(r.losers.length){ t += `\n⏳ *LISTA DE ESPERA*\n`; r.losers.forEach(l=>{ t += `   • ${l}\n`; }); }
+    r.winners.forEach((w,i)=>{ t += `${NUM[i+1]||'🚗'} *${w.persona}*${w.reasignada?' 🔄':''}\n      └ 🚗 ${w.plaza}\n`; if(r.losers.length) t += `      └ ⏳ Si no viene: _${r.losers[0]}_\n`; });
+    if(r.losers.length){ t += `\n⏳ *RESERVAS (por orden)*\n`; r.losers.forEach((l,i)=>{ t += `   ${i+1}º ${l}\n`; }); t += `   _Si un titular no viene, entra el 1º reserva_\n`; }
     if(r.freePlazas.length){ t += `\n🟢 *PLAZAS LIBRES*\n`; r.freePlazas.forEach(p=>{ t += `   • ${p}\n`; }); }
     if(r.log.length){
       t += `\n🔁 *CAMBIOS*\n`;
-      r.log.forEach(l=>{ t += `   • ${l.baja?`${l.baja} no viene → `:''}${l.to?`${l.plaza} para *${l.to}*`:`${l.plaza} queda libre`}\n`; });
+      r.log.forEach(l=>{ t += `   • ${l.baja?`${l.baja} no viene → `:''}${l.to?`${l.plaza} para *${l.to}*${l.reserva?' (reserva)':''}`:`${l.plaza} queda libre`}\n`; });
     }
     t += `\n${line}\n🎲 ${r.totalPlazas} ${plural(r.totalPlazas,'plaza','plazas')} · ${r.totalPersonas} ${plural(r.totalPersonas,'persona','personas')} · ${fmtTime(r.ts)}\n_Sorteo 100% aleatorio_ 🍀`;
     return t;
@@ -790,7 +801,7 @@ document.documentElement.setAttribute('data-theme',t)})();
         <div class="ico" style="background:var(--blue);margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
         <div class="meta">
           <div class="t">${esc(fmtDate(r.ts,{weekday:'short',day:'numeric',month:'short'}))} · ${fmtTime(r.ts)}${r.log.length?' · 🔄':''}</div>
-          <div class="d">${r.winners.map(w=>esc(w.persona)).join(', ')}${r.losers.length?` · en espera: ${r.losers.map(esc).join(', ')}`:''}</div>
+          <div class="d">${r.winners.map(w=>esc(w.persona)).join(', ')}${r.losers.length?` · reservas: ${r.losers.map((n,i)=>(i+1)+'º '+esc(n)).join(', ')}`:''}</div>
         </div>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg>
       </div>`).join('');
